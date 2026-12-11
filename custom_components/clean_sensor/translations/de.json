@@ -1,0 +1,76 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sauberer Sensor (Filter)",
+        "description": "Wähle einen Namen und den Quell-Sensor. Der Filter übernimmt ausschließlich plausible Werte dieser einen Entität; ungültige Werte werden verworfen.",
+        "data": {
+          "name": "Name des Sensors",
+          "source_entity": "Quell-Sensor"
+        }
+      },
+      "filter": {
+        "title": "Sauberer Sensor (Filter) - Regeln",
+        "description": "Quelle: **{source}** ({state}). Übernommen: Einheit {unit}, Geräteklasse {device_class}, Statistik-Klasse {state_class}.\n\nWerte, die eine Regel verletzen, werden gar nicht erst geschrieben - der letzte gültige Wert bleibt stehen.",
+        "data": {
+          "reject_zero": "Null und negative Werte verwerfen",
+          "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
+          "min_value": "Minimalwert (0 = aus)",
+          "max_value": "Maximalwert (0 = aus)",
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)"
+        },
+        "data_description": {
+          "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen.",
+          "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
+          "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
+          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Bitte einen Namen eingeben.",
+      "source_not_found": "Der Sensor {source} existiert nicht.",
+      "source_is_self": "Der Helfer kann sich nicht selbst als Quelle nutzen.",
+      "already_configured": "Für diese Quelle existiert bereits ein Filter mit diesem Namen.",
+      "min_greater_than_max": "Der Minimalwert muss kleiner als der Maximalwert sein."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sauberen Sensor bearbeiten",
+        "description": "Aktuelle Quelle: {source}. Ein Wechsel liest Einheit und Geräteklasse neu ein.",
+        "data": {
+          "name": "Name des Sensors",
+          "source_entity": "Quell-Sensor"
+        }
+      },
+      "filter": {
+        "title": "Sauberen Sensor bearbeiten - Regeln",
+        "description": "Quelle: **{source}** ({state}). Übernommen: Einheit {unit}, Geräteklasse {device_class}, Statistik-Klasse {state_class}.\n\nWerte, die eine Regel verletzen, werden gar nicht erst geschrieben - der letzte gültige Wert bleibt stehen.",
+        "data": {
+          "reject_zero": "Null und negative Werte verwerfen",
+          "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
+          "min_value": "Minimalwert (0 = aus)",
+          "max_value": "Maximalwert (0 = aus)",
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)"
+        },
+        "data_description": {
+          "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen.",
+          "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
+          "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
+          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Bitte einen Namen eingeben.",
+      "source_not_found": "Der Sensor {source} existiert nicht.",
+      "source_is_self": "Der Helfer kann sich nicht selbst als Quelle nutzen.",
+      "already_configured": "Für diese Quelle existiert bereits ein Filter mit diesem Namen.",
+      "min_greater_than_max": "Der Minimalwert muss kleiner als der Maximalwert sein."
+    }
+  }
+}

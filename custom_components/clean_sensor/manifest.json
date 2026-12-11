@@ -1,6 +1,10 @@
 {
   "domain": "clean_sensor",
   "name": "Sauberer Sensor (Filter)",
+  "categories": [
+    "energy.meters_monitoring",
+    "helpers.store_value"
+  ],
   "codeowners": [
     "@mkoenig4182"
   ],
@@ -10,10 +14,6 @@
   "integration_type": "helper",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/mkoenig4182/HACS-Clean-Sensor/issues",
-  "categories": [
-    "helper",
-    "sensor"
-  ],
   "requirements": [],
-  "version": "2026.12.002"
+  "version": "2026.12.003"
 }

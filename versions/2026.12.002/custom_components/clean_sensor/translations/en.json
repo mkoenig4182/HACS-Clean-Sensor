@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Clean Sensor (filter)",
+        "description": "Choose a name and the source sensor. The filter mirrors only plausible values of this one entity; invalid readings are dropped.",
+        "data": {
+          "name": "Name of the sensor",
+          "source_entity": "Source sensor"
+        }
+      },
+      "filter": {
+        "title": "Clean Sensor (filter) - rules",
+        "description": "Source: **{source}** ({state}). Inherited: unit {unit}, device class {device_class}, state class {state_class}.\n\nValues that fail a rule are not written at all - the last valid value is kept.",
+        "data": {
+          "reject_zero": "Reject zero and negative values",
+          "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
+          "min_value": "Minimum value (0 = off)",
+          "max_value": "Maximum value (0 = off)",
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "continue_on_increase": "Continue counting after an outage (offset)"
+        },
+        "data_description": {
+          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
+          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
+          "min_value": "Absolute lower limit. 0 disables the check.",
+          "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Please enter a name.",
+      "source_not_found": "The sensor {source} does not exist.",
+      "source_is_self": "The helper cannot use itself as source.",
+      "already_configured": "A filter with this name for this source already exists.",
+      "min_greater_than_max": "The minimum value must be lower than the maximum value."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit Clean Sensor",
+        "description": "Current source: {source}. Changing it re-reads unit and device class.",
+        "data": {
+          "name": "Name of the sensor",
+          "source_entity": "Source sensor"
+        }
+      },
+      "filter": {
+        "title": "Edit Clean Sensor - rules",
+        "description": "Source: **{source}** ({state}). Inherited: unit {unit}, device class {device_class}, state class {state_class}.\n\nValues that fail a rule are not written at all - the last valid value is kept.",
+        "data": {
+          "reject_zero": "Reject zero and negative values",
+          "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
+          "min_value": "Minimum value (0 = off)",
+          "max_value": "Maximum value (0 = off)",
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "continue_on_increase": "Continue counting after an outage (offset)"
+        },
+        "data_description": {
+          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
+          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
+          "min_value": "Absolute lower limit. 0 disables the check.",
+          "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Please enter a name.",
+      "source_not_found": "The sensor {source} does not exist.",
+      "source_is_self": "The helper cannot use itself as source.",
+      "already_configured": "A filter with this name for this source already exists.",
+      "min_greater_than_max": "The minimum value must be lower than the maximum value."
+    }
+  }
+}

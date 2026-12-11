@@ -1,0 +1,44 @@
+"""Constants for the Clean Sensor (filter) integration."""
+
+DOMAIN = "clean_sensor"
+PLATFORMS = ["sensor"]
+NAME = "Sauberer Sensor (Filter)"
+
+ATTR_STATE_CLASS = "state_class"
+
+CONF_NAME = "name"
+CONF_SOURCE = "source_entity"
+CONF_UNIT_OF_MEASUREMENT = "unit_of_measurement"
+CONF_DEVICE_CLASS = "device_class"
+CONF_STATE_CLASS = "state_class"
+CONF_REJECT_ZERO = "reject_zero"
+CONF_REJECT_DECREASE = "reject_decrease"
+CONF_MIN_VALUE = "min_value"
+CONF_MAX_VALUE = "max_value"
+CONF_MAX_JUMP = "max_jump"
+CONF_CONTINUE_ON_INCREASE = "continue_on_increase"
+
+DEFAULT_REJECT_ZERO = True
+DEFAULT_REJECT_DECREASE = False
+# 0 bedeutet bei allen Grenzwerten "aus".
+DEFAULT_MIN_VALUE = 0.0
+DEFAULT_MAX_VALUE = 0.0
+DEFAULT_MAX_JUMP = 0.0
+DEFAULT_CONTINUE_ON_INCREASE = False
+
+# Fallback when neither the source nor the existing entry provides one.
+DEFAULT_STATE_CLASS = "total_increasing"
+
+CONFIG_ENTRY_VERSION = 1
+
+STATUS_OK = "ok"
+STATUS_HELD = "held"
+STATUS_WAITING = "waiting"
+
+REASON_INVALID = "invalid"
+REASON_ZERO = "zero"
+REASON_RANGE = "range"
+REASON_DECREASE = "decrease"
+REASON_JUMP = "jump"
+REASON_OFFSET = "offset"
+REASON_GAP = "gap"

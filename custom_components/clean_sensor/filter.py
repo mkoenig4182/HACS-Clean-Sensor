@@ -14,6 +14,7 @@ from .const import (
     REASON_DECREASE,
     REASON_INVALID,
     REASON_JUMP,
+    REASON_OFFSET,
     REASON_RANGE,
     REASON_ZERO,
 )
@@ -27,6 +28,8 @@ class Decision:
     value: float | None
     reason: str
     first_value: bool = False
+    adopt_offset: float | None = None
+    after_gap: bool = False
 
 
 def to_float(raw: Any) -> float | None:
@@ -51,12 +54,19 @@ def evaluate(
     min_value: float = 0.0,
     max_value: float = 0.0,
     max_jump: float = 0.0,
+    continue_on_increase: bool = False,
+    gap: bool = False,
 ) -> Decision:
     """Check one raw source value and decide whether it may be published.
 
     ``min_value``, ``max_value`` and ``max_jump`` of ``0`` mean "disabled".
     Without a last valid value only the absolute checks apply: a meter that
     really starts at zero is adopted once, garbage is not.
+
+    ``gap`` means the source was invalid (offline/zero) since the last
+    published value. With ``continue_on_increase`` a source that restarts its
+    own counter near zero is then continued seamlessly: the returned
+    ``adopt_offset`` has to be added to ``value`` to keep the total.
     """
     value = to_float(raw)
     if value is None:
@@ -75,9 +85,22 @@ def evaluate(
     if last_valid is None:
         return Decision(True, value, "", first_value=True)
 
-    if reject_decrease and value < last_valid:
-        return Decision(False, value, REASON_DECREASE)
+    # Never continue after a value that is too far away (garbage or real reset).
     if max_jump != 0 and abs(value - last_valid) > abs(max_jump):
-        return Decision(False, value, REASON_JUMP)
+        return Decision(False, value, REASON_JUMP, after_gap=gap)
 
-    return Decision(True, value, "")
+    if continue_on_increase and gap and value < last_valid:
+        # The source restarted its own counter (often at 0) during the outage:
+        # continue the total on top of the last valid value.
+        return Decision(
+            True,
+            value,
+            REASON_OFFSET,
+            adopt_offset=last_valid - value,
+            after_gap=True,
+        )
+
+    if reject_decrease and value < last_valid:
+        return Decision(False, value, REASON_DECREASE, after_gap=gap)
+
+    return Decision(True, value, "", after_gap=gap)

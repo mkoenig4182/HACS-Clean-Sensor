@@ -17,14 +17,16 @@
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
           "min_value": "Minimum value (0 = off)",
           "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)"
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "continue_on_increase": "Continue counting after an outage (offset)"
         },
         "data_description": {
           "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
-          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset.",
+          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
           "min_value": "Absolute lower limit. 0 disables the check.",
           "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check."
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset."
         }
       }
     },
@@ -54,14 +56,16 @@
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
           "min_value": "Minimum value (0 = off)",
           "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)"
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "continue_on_increase": "Continue counting after an outage (offset)"
         },
         "data_description": {
           "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
-          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset.",
+          "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
           "min_value": "Absolute lower limit. 0 disables the check.",
           "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check."
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset."
         }
       }
     },

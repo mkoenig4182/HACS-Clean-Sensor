@@ -23,6 +23,7 @@ Ersetzt dieses Template:
 * **Eine Quelle, ein Filter:** Bei der Einrichtung wird genau ein Sensor gewählt; Einheit, Geräteklasse und Statistik-Klasse werden automatisch übernommen.
 * **Halten statt Null:** `unavailable`, `unknown`, `NaN`, `inf`, Text, `0` und negative Werte werden verworfen, solange schon ein gültiger Wert vorliegt.
 * **Optionale Grenzen:** Minimal-/Maximalwert und maximaler Sprung zwischen zwei Werten (jeweils `0` = aus).
+* **Weiterzählen nach Ausfall (Offset):** Startet die Quelle nach einem Ausfall ihre eigene Zählung neu (typisch: `0`, dann `0,1`, `0,2` …), wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen – kein Sprung, kein Blockieren. Umgekehrt: Meldet die Quelle nach dem Ausfall einfach den unveränderten Stand, passiert ohne diese Option korrekt gar nichts.
 * **Zähler-Reset bleibt erhalten:** Ein Rückgang unter den letzten Wert wird standardmäßig **durchgelassen**, damit Home Assistant einen echten Reset bei `total_increasing` erkennt. Strenges Verwerfen ist als Option verfügbar.
 * **Neuer Zähler bei 0:** Der allererste Wert `0` eines brandneuen Zählers wird einmal übernommen.
 * **Neustart-fest:** Der letzte gültige Wert wird wiederhergestellt; der Sensor startet nie bei 0.
@@ -40,6 +41,8 @@ Ersetzt dieses Template:
 | Sprung größer als max_jump | letzter gültiger Wert bleibt |
 | Wert kleiner als der letzte (Standard) | wird durchgelassen (Reset-Erkennung) |
 | noch kein gültiger Wert | Entität ist `unavailable` |
+| Wiedereinstieg nach Ausfall, Offset aktiv, Wert kleiner als letzter Stand | Offset wird gebildet: `letzter Stand + Rohwert` (Kontinuität erhalten) |
+| Wiedereinstieg nach Ausfall, Offset aktiv, Spreizung größer als max_jump | verworfen (`filter_reason: jump`), kein Offset |
 
 ### Diagnose-Attribute
 
@@ -58,7 +61,7 @@ Ersetzt dieses Template:
 
 1. **Einstellungen** ➔ **Geräte & Dienste** ➔ **Helfer** ➔ **Helfer erstellen** ➔ **Sauberer Sensor (Filter)**.
 2. Schritt 1: Name + Quell-Sensor.
-3. Schritt 2: Regeln prüfen – für Zähler: „Null und negative Werte verwerfen" **an**, „Rückgang verwerfen" **aus**.
+3. Schritt 2: Regeln prüfen – für Zähler: „Null und negative Werte verwerfen" **an**, „Rückgang verwerfen" **aus**, „Nach Ausfall weiterzählen (Offset)" **an**, wenn die Quelle ihre eigene Zählung nach einem Neustart bei 0 beginnt.
 4. In den Langzeitstatistiken / im Energie-Dashboard die neue Entität statt der Rohquelle verwenden.
 
 Voraussetzung: Home Assistant **2024.11** oder neuer.
@@ -70,6 +73,7 @@ Voraussetzung: Home Assistant **2024.11** oder neuer.
 * **One source, one filter:** pick exactly one sensor, unit, device class and state class are inherited.
 * **Hold instead of zero:** `unavailable`, `unknown`, `NaN`, `inf`, text, `0` and negatives are dropped as soon as a valid value exists.
 * **Optional limits:** min/max and maximum jump between two values (`0` = off).
+* **Continue counting after an outage (offset):** if the source restarts its own counter at 0, the increase is added on top of the last valid total instead of being dropped.
 * **Meter resets still reach Home Assistant:** a decrease is passed through by default so `total_increasing` resets are detected; strict mode is optional.
 * **Survives restarts:** the last valid value is restored, the entity never starts at 0.
 * **UI only**, two steps to create/edit, full set of diagnostic attributes.

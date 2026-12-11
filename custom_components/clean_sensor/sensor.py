@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     ATTR_STATE_CLASS,
+    CONF_CONTINUE_ON_INCREASE,
     CONF_DEVICE_CLASS,
     CONF_MAX_JUMP,
     CONF_MAX_VALUE,
@@ -35,11 +36,14 @@ from .const import (
     CONF_SOURCE,
     CONF_STATE_CLASS,
     CONF_UNIT_OF_MEASUREMENT,
+    DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
     DEFAULT_MAX_VALUE,
     DEFAULT_MIN_VALUE,
     DEFAULT_REJECT_DECREASE,
     DEFAULT_REJECT_ZERO,
+    REASON_GAP,
+    REASON_OFFSET,
     STATUS_HELD,
     STATUS_OK,
     STATUS_WAITING,
@@ -84,8 +88,13 @@ class CleanSensor(SensorEntity, RestoreEntity):
         self._min_value = _as_float(settings.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE)
         self._max_value = _as_float(settings.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE)
         self._max_jump = _as_float(settings.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP)
+        self._continue_on_increase = bool(
+            settings.get(CONF_CONTINUE_ON_INCREASE, DEFAULT_CONTINUE_ON_INCREASE)
+        )
 
         self._last_valid: float | None = None
+        self._offset = 0.0
+        self._gap = False
         self._status = STATUS_WAITING
         self._reason = ""
         self._last_rejected_value: float | None = None
@@ -139,6 +148,8 @@ class CleanSensor(SensorEntity, RestoreEntity):
             "source_entity": self._source,
             "filter_status": self._status,
             "filter_reason": self._reason or None,
+            "continue_on_increase": self._continue_on_increase,
+            "offset": self._offset,
             "last_valid_value": self._last_valid,
             "last_rejected_value": self._last_rejected_value,
             "last_rejected_at": self._last_rejected_at,
@@ -156,6 +167,9 @@ class CleanSensor(SensorEntity, RestoreEntity):
                 self._last_valid = restored
                 self._attr_native_value = restored
                 self._status = STATUS_OK
+                self._offset = _as_float(
+                    last_state.attributes.get("offset"), self._offset
+                )
 
         self._inherit_attributes()
         self.async_on_remove(
@@ -173,7 +187,7 @@ class CleanSensor(SensorEntity, RestoreEntity):
         self.async_write_ha_state()
 
     def _inherit_attributes(self) -> None:
-        """Take unit and device class from the source if not configured."""
+        """Take unit, device class and state class from the source if missing."""
         if self._unit is not None and self._device_class_raw and self._state_class_raw:
             return
 
@@ -189,6 +203,16 @@ class CleanSensor(SensorEntity, RestoreEntity):
             self._state_class_raw = state.attributes.get(ATTR_STATE_CLASS)
         self._apply_metadata()
 
+    def _base(self) -> float | None:
+        """Last valid total without the offset.
+
+        ``_last_valid`` always holds the published total; the filter has to
+        compare the raw source value against the total minus the offset.
+        """
+        if self._last_valid is None:
+            return None
+        return self._last_valid - self._offset
+
     def _apply(self, state: Any) -> None:
         """Run the filter on a state object and cache the result."""
         raw: Any = None
@@ -197,25 +221,45 @@ class CleanSensor(SensorEntity, RestoreEntity):
 
         decision = evaluate(
             raw,
-            self._last_valid,
+            self._base(),
             reject_zero=self._reject_zero,
             reject_decrease=self._reject_decrease,
             min_value=self._min_value,
             max_value=self._max_value,
             max_jump=self._max_jump,
+            continue_on_increase=self._continue_on_increase,
+            gap=self._gap,
         )
 
         if decision.accepted and decision.value is not None:
-            self._last_valid = decision.value
-            self._attr_native_value = decision.value
+            if decision.adopt_offset is not None:
+                # Only the first restart counts; afterwards the raw value
+                # already contains the increase of the restarted counter.
+                self._offset = decision.adopt_offset
+                self._reason = REASON_OFFSET
+                _LOGGER.debug(
+                    "Clean Sensor %s: Quelle %s startet neu, weiter bei %s (Offset %s)",
+                    self.entity_id,
+                    self._source,
+                    decision.value + self._offset,
+                    self._offset,
+                )
+            elif decision.after_gap:
+                self._reason = REASON_OFFSET if self._offset else REASON_GAP
+            else:
+                self._reason = ""
+
+            self._last_valid = decision.value + self._offset
+            self._attr_native_value = self._last_valid
             self._status = STATUS_OK
-            self._reason = ""
+            self._gap = False
             return
 
         self._remember_rejection(raw, decision)
         self._attr_native_value = self._last_valid
         self._status = STATUS_HELD if self._last_valid is not None else STATUS_WAITING
         self._reason = decision.reason
+        self._gap = True
 
         if raw is None:
             return

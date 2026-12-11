@@ -24,6 +24,7 @@ from homeassistant.util import slugify
 
 from .const import (
     ATTR_STATE_CLASS,
+    CONF_CONTINUE_ON_INCREASE,
     CONF_DEVICE_CLASS,
     CONF_MAX_JUMP,
     CONF_MAX_VALUE,
@@ -34,6 +35,7 @@ from .const import (
     CONF_SOURCE,
     CONF_STATE_CLASS,
     CONF_UNIT_OF_MEASUREMENT,
+    DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
     DEFAULT_MAX_VALUE,
     DEFAULT_MIN_VALUE,
@@ -129,6 +131,14 @@ def _filter_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 CONF_MAX_JUMP,
                 default=_as_float(defaults.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP),
             ): number,
+            vol.Optional(
+                CONF_CONTINUE_ON_INCREASE,
+                default=bool(
+                    defaults.get(
+                        CONF_CONTINUE_ON_INCREASE, DEFAULT_CONTINUE_ON_INCREASE
+                    )
+                ),
+            ): selector.BooleanSelector(),
         }
     )
 
@@ -175,6 +185,9 @@ def _build_settings(
         CONF_MIN_VALUE: _as_float(entry.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE),
         CONF_MAX_VALUE: _as_float(entry.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE),
         CONF_MAX_JUMP: _as_float(entry.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP),
+        CONF_CONTINUE_ON_INCREASE: bool(
+            entry.get(CONF_CONTINUE_ON_INCREASE, DEFAULT_CONTINUE_ON_INCREASE)
+        ),
         CONF_UNIT_OF_MEASUREMENT: unit,
         CONF_DEVICE_CLASS: device_class,
         CONF_STATE_CLASS: state_class,

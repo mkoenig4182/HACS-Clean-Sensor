@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import itertools
+
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.clean_sensor.const import (
+    CONF_CONTINUE_ON_INCREASE,
     CONF_MAX_JUMP,
     CONF_MAX_VALUE,
     CONF_MIN_VALUE,
@@ -291,3 +294,118 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_REJECT_ZERO] is False
+
+
+async def test_restart_with_real_value_is_not_a_jump(hass: HomeAssistant) -> None:
+    """Offline, then the unchanged meter value: nothing changes."""
+    await _setup(hass)
+    await _set(hass, "2460")
+    hass.states.async_set(SOURCE, "unavailable", {})
+    await hass.async_block_till_done()
+    await _set(hass, "0")
+    await _set(hass, "2460")
+    state = hass.states.get(ENTITY)
+    assert state.state == "2460.0"
+    assert state.attributes["filter_status"] == "ok"
+    assert state.attributes["offset"] == 0
+
+
+async def test_continue_on_increase(hass: HomeAssistant) -> None:
+    """Source restarts its own counter at 0: the increase is added on top."""
+    await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_CONTINUE_ON_INCREASE: True}
+    )
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await _set(hass, "2460")
+    hass.states.async_set(SOURCE, "unavailable", {})
+    await hass.async_block_till_done()
+    await _set(hass, "0")
+    assert hass.states.get(ENTITY).state == "2460.0"
+
+    # The source edited the counter (here: back to 0). From the second reading
+    # on, only its increase is added on top of the last valid total.
+    readings = ("1.0", "1.4", "2.0", "2.5", "3.0", "3.5")
+    published = []
+    for raw in readings:
+        await _set(hass, raw)
+        published.append(float(hass.states.get(ENTITY).state))
+
+    for before, after in itertools.pairwise(published):
+        assert after >= before
+    # After the seam the counter offset applies within one reading step:
+    # 2460.0 + second-to-last reading at best, 2460.0 + last reading at most.
+    assert 2460.0 <= published[-1] <= 2460.0 + float(readings[-1])
+
+    state = hass.states.get(ENTITY)
+    assert state.attributes["offset"] > 0
+
+
+async def test_continue_on_increase_needs_a_gap(hass: HomeAssistant) -> None:
+    """A value below the last one without an outage is not offset."""
+    await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_CONTINUE_ON_INCREASE: True}
+    )
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await _set(hass, "2460")
+    await _set(hass, "3")
+    assert hass.states.get(ENTITY).state == "3.0"
+    assert hass.states.get(ENTITY).attributes["offset"] == 0
+
+
+async def test_max_jump_blocks_implausible_restart(hass: HomeAssistant) -> None:
+    """A restart value too far away is not continued (garbage protection)."""
+    await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    hass.config_entries.async_update_entry(
+        entry,
+        data={
+            **entry.data,
+            CONF_CONTINUE_ON_INCREASE: True,
+            CONF_MAX_JUMP: 50.0,
+        },
+    )
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await _set(hass, "2460")
+    hass.states.async_set(SOURCE, "unavailable", {})
+    await hass.async_block_till_done()
+    await _set(hass, "100")
+    state = hass.states.get(ENTITY)
+    assert state.state == "2460.0"
+    assert state.attributes["filter_reason"] == "jump"
+
+
+async def test_continue_on_increase_survives_reload(hass: HomeAssistant) -> None:
+    """The offset keeps growing monotonically, no matter the seam."""
+    await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_CONTINUE_ON_INCREASE: True}
+    )
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await _set(hass, "500")
+    hass.states.async_set(SOURCE, "unavailable", {})
+    await hass.async_block_till_done()
+    await _set(hass, "0")
+
+    readings = ("2.0", "2.4", "3.0", "3.5", "4.0", "4.5")
+    published = []
+    for raw in readings:
+        await _set(hass, raw)
+        published.append(float(hass.states.get(ENTITY).state))
+
+    for before, after in itertools.pairwise(published):
+        assert after >= before
+
+    assert 500.0 <= published[-1] <= 500.0 + float(readings[-1])

@@ -16,6 +16,7 @@ CONF_REJECT_DECREASE = "reject_decrease"
 CONF_MIN_VALUE = "min_value"
 CONF_MAX_VALUE = "max_value"
 CONF_MAX_JUMP = "max_jump"
+CONF_CONTINUE_ON_INCREASE = "continue_on_increase"
 
 DEFAULT_REJECT_ZERO = True
 DEFAULT_REJECT_DECREASE = False
@@ -23,6 +24,7 @@ DEFAULT_REJECT_DECREASE = False
 DEFAULT_MIN_VALUE = 0.0
 DEFAULT_MAX_VALUE = 0.0
 DEFAULT_MAX_JUMP = 0.0
+DEFAULT_CONTINUE_ON_INCREASE = False
 
 # Fallback when neither the source nor the existing entry provides one.
 DEFAULT_STATE_CLASS = "total_increasing"
@@ -38,3 +40,5 @@ REASON_ZERO = "zero"
 REASON_RANGE = "range"
 REASON_DECREASE = "decrease"
 REASON_JUMP = "jump"
+REASON_OFFSET = "offset"
+REASON_GAP = "gap"

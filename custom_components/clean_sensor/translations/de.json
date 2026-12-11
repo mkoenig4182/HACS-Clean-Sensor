@@ -17,14 +17,16 @@
           "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
           "min_value": "Minimalwert (0 = aus)",
           "max_value": "Maximalwert (0 = aus)",
-          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)"
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)",
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)"
         },
         "data_description": {
           "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
-          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen - für Zähler deshalb aus lassen.",
           "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
           "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
-          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus."
+          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus.",
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden."
         }
       }
     },
@@ -54,14 +56,16 @@
           "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
           "min_value": "Minimalwert (0 = aus)",
           "max_value": "Maximalwert (0 = aus)",
-          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)"
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)",
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)"
         },
         "data_description": {
           "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
-          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen - für Zähler deshalb aus lassen.",
           "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
           "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
-          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus."
+          "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus.",
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden."
         }
       }
     },

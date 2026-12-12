@@ -168,7 +168,13 @@ async def test_unavailable_until_first_valid_value(hass: HomeAssistant) -> None:
 async def test_config_flow(hass: HomeAssistant) -> None:
     """Two-step creation flow."""
     hass.states.async_set(
-        SOURCE, "5", {"unit_of_measurement": "kWh", "device_class": "energy"}
+        SOURCE,
+        "5",
+        {
+            "unit_of_measurement": "kWh",
+            "device_class": "energy",
+            "state_class": "total_increasing",
+        },
     )
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "user"}
@@ -409,3 +415,144 @@ async def test_continue_on_increase_survives_reload(hass: HomeAssistant) -> None
         assert after >= before
 
     assert 500.0 <= published[-1] <= 500.0 + float(readings[-1])
+
+
+async def test_no_statistics_class_is_invented(hass: HomeAssistant) -> None:
+    """A source without state_class must not become total_increasing."""
+    hass.states.async_set(SOURCE, "5", {"unit_of_measurement": "kWh"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "NoClass", CONF_SOURCE: SOURCE}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0,
+            CONF_MAX_VALUE: 0,
+            CONF_MAX_JUMP: 0,
+            CONF_CONTINUE_ON_INCREASE: False,
+            "state_class_mode": "auto",
+        },
+    )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["data"]["state_class"] is None
+    assert result["data"]["state_class_mode"] == "auto"
+
+
+async def test_explicit_statistics_class(hass: HomeAssistant) -> None:
+    """An explicit class wins over the source."""
+    hass.states.async_set(SOURCE, "5", {"unit_of_measurement": "kWh"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "Meter", CONF_SOURCE: SOURCE}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0,
+            CONF_MAX_VALUE: 0,
+            CONF_MAX_JUMP: 0,
+            CONF_CONTINUE_ON_INCREASE: True,
+            "state_class_mode": "total_increasing",
+        },
+    )
+    assert result["data"]["state_class"] == "total_increasing"
+
+
+async def test_metadata_arrives_with_first_value(hass: HomeAssistant) -> None:
+    """Source offline at start-up: unit and classes come with the first value."""
+    hass.states.async_set(SOURCE, "unavailable", {})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Offline",
+        unique_id=f"{SOURCE}|offline",
+        data={
+            CONF_NAME: "Clean",
+            CONF_SOURCE: SOURCE,
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0.0,
+            CONF_MAX_VALUE: 0.0,
+            CONF_MAX_JUMP: 0.0,
+            CONF_CONTINUE_ON_INCREASE: False,
+            "state_class_mode": "auto",
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await _set(hass, "42.5")
+    state = hass.states.get(ENTITY)
+    assert state.state == "42.5"
+    assert state.attributes["unit_of_measurement"] == "kWh"
+    assert state.attributes["device_class"] == "energy"
+    assert state.attributes["state_class"] == "total_increasing"
+
+
+async def test_migration_keeps_statistics_class(hass: HomeAssistant) -> None:
+    """Version 1 entries keep their class and get an explicit mode."""
+    await _set(hass, "100")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Legacy",
+        unique_id=f"{SOURCE}|legacy",
+        version=1,
+        data={
+            CONF_NAME: "Legacy",
+            CONF_SOURCE: SOURCE,
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0.0,
+            CONF_MAX_VALUE: 0.0,
+            CONF_MAX_JUMP: 0.0,
+            CONF_CONTINUE_ON_INCREASE: False,
+            "state_class": "total_increasing",
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.version == 2
+    assert entry.data["state_class_mode"] == "total_increasing"
+    assert entry.data["state_class"] == "total_increasing"
+
+
+async def test_options_can_switch_to_auto(hass: HomeAssistant) -> None:
+    """Switching to auto adopts the (missing) class of the source."""
+    hass.states.async_set(SOURCE, "5", {"unit_of_measurement": "kWh"})
+    entry = await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_NAME: "Clean", CONF_SOURCE: SOURCE}
+    )
+    assert result["step_id"] == "filter"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0,
+            CONF_MAX_VALUE: 0,
+            CONF_MAX_JUMP: 0,
+            CONF_CONTINUE_ON_INCREASE: False,
+            "state_class_mode": "auto",
+        },
+    )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    assert entry.options["state_class_mode"] == "auto"
+    assert entry.options["state_class"] is None

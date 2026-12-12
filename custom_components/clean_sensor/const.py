@@ -11,6 +11,7 @@ CONF_SOURCE = "source_entity"
 CONF_UNIT_OF_MEASUREMENT = "unit_of_measurement"
 CONF_DEVICE_CLASS = "device_class"
 CONF_STATE_CLASS = "state_class"
+CONF_STATE_CLASS_MODE = "state_class_mode"
 CONF_REJECT_ZERO = "reject_zero"
 CONF_REJECT_DECREASE = "reject_decrease"
 CONF_MIN_VALUE = "min_value"
@@ -26,10 +27,18 @@ DEFAULT_MAX_VALUE = 0.0
 DEFAULT_MAX_JUMP = 0.0
 DEFAULT_CONTINUE_ON_INCREASE = False
 
-# Fallback when neither the source nor the existing entry provides one.
-DEFAULT_STATE_CLASS = "total_increasing"
+# "auto" means: take exactly what the source sensor provides (including none).
+STATE_CLASS_MODE_AUTO = "auto"
 
-CONFIG_ENTRY_VERSION = 1
+STATE_CLASS_MODE_OPTIONS = [
+    {"value": STATE_CLASS_MODE_AUTO, "label": "auto - von der Quelle uebernehmen"},
+    {"value": "total_increasing", "label": "total_increasing - Zaehler (nur steigend)"},
+    {"value": "total", "label": "total - Summe"},
+    {"value": "measurement", "label": "measurement - Momentanwert"},
+    {"value": "none", "label": "keine - keine Langzeitstatistik"},
+]
+
+CONFIG_ENTRY_VERSION = 2
 
 STATUS_OK = "ok"
 STATUS_HELD = "held"

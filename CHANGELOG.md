@@ -2,6 +2,13 @@
 
 Versionsschema: `YYYY.MM.NNN`. Die Zaehler `NNN` beginnt mit jedem Monatswechsel neu bei `001` (z. B. `2026.12.001`, `2027.01.001`).
 
+## 2026.12.004
+
+* **Keine erfundene Statistik-Klasse mehr:** Bisher wurde `total_increasing` gesetzt, wenn die Quelle keine `state_class` hatte - das erzeugte in Home Assistant den Repair "Der Mittelwert-Typ hat sich geaendert". Neue Eintraege uebernehmen jetzt exakt die Klasse der Quelle; neues Feld **Statistik-Klasse** (`auto` / `total_increasing` / `total` / `measurement` / `keine`).
+* **Einheit und Klassen kommen mit dem ersten Wert:** Ist die Quelle beim Anlegen offline, werden Einheit, Geraeteklasse und Statistik-Klasse vor dem ersten veroeffentlichten Wert nachgezogen - keine Einheiten-Repairs, keine Statistikpunkte ohne Einheit.
+* **Quelle hat Vorrang bei der Einheit:** Weicht die gespeicherte Einheit ab, wird die Quelle uebernommen (einmalige Log-Warnung).
+* **Migration auf Eintrags-Version 2:** Bestehende Eintraege behalten ihre Statistik-Klasse unveraendert (keine stille Aenderung laufender Statistiken) und koennen im Options-Dialog auf `auto` gestellt werden.
+
 ## 2026.12.003
 
 * **Manifest korrigiert:** Schluessel sortiert (`domain`, `name`, dann alphabetisch) und gueltige Kategorien (`energy.meters_monitoring`, `helpers.store_value`) statt der unbekannten `helper`/`sensor` - hassfest und HACS-Check laufen damit gruen.

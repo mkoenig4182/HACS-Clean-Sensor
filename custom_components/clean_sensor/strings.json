@@ -17,14 +17,16 @@
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
           "min_value": "Minimum value (0 = off)",
           "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)"
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "state_class_mode": "Statistics class"
         },
         "data_description": {
           "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
           "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset.",
           "min_value": "Absolute lower limit. 0 disables the check.",
           "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check."
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "state_class_mode": "auto = take exactly what the source provides (including none). Choose 'total_increasing' deliberately for meters - changing the class makes Home Assistant ask once about deleting the old statistics."
         }
       }
     },
@@ -54,14 +56,16 @@
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
           "min_value": "Minimum value (0 = off)",
           "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)"
+          "max_jump": "Maximum jump between two readings (0 = off)",
+          "state_class_mode": "Statistics class"
         },
         "data_description": {
           "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
           "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset.",
           "min_value": "Absolute lower limit. 0 disables the check.",
           "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check."
+          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "state_class_mode": "auto = take exactly what the source provides (including none). Choose 'total_increasing' deliberately for meters - changing the class makes Home Assistant ask once about deleting the old statistics."
         }
       }
     },

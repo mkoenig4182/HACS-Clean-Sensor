@@ -34,15 +34,18 @@ from .const import (
     CONF_REJECT_ZERO,
     CONF_SOURCE,
     CONF_STATE_CLASS,
+    CONF_STATE_CLASS_MODE,
     CONF_UNIT_OF_MEASUREMENT,
+    CONFIG_ENTRY_VERSION,
     DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
     DEFAULT_MAX_VALUE,
     DEFAULT_MIN_VALUE,
     DEFAULT_REJECT_DECREASE,
     DEFAULT_REJECT_ZERO,
-    DEFAULT_STATE_CLASS,
     DOMAIN,
+    STATE_CLASS_MODE_AUTO,
+    STATE_CLASS_MODE_OPTIONS,
 )
 
 
@@ -132,6 +135,17 @@ def _filter_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 default=_as_float(defaults.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP),
             ): number,
             vol.Optional(
+                CONF_STATE_CLASS_MODE,
+                default=str(
+                    defaults.get(CONF_STATE_CLASS_MODE) or STATE_CLASS_MODE_AUTO
+                ),
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=STATE_CLASS_MODE_OPTIONS,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Optional(
                 CONF_CONTINUE_ON_INCREASE,
                 default=bool(
                     defaults.get(
@@ -169,11 +183,21 @@ def _build_settings(
             existing.get(CONF_STATE_CLASS),
         )
 
-    unit, device_class, state_class = attributes
-    if state_class in (None, "none", ""):
-        state_class = existing.get(CONF_STATE_CLASS) or DEFAULT_STATE_CLASS
+    unit, device_class, source_state_class = attributes
+    if unit is None:
+        unit = existing.get(CONF_UNIT_OF_MEASUREMENT)
     if not device_class:
         device_class = existing.get(CONF_DEVICE_CLASS)
+
+    # Never invent a statistics class: "auto" mirrors the source exactly.
+    mode = str(entry.get(CONF_STATE_CLASS_MODE) or STATE_CLASS_MODE_AUTO)
+    if mode == STATE_CLASS_MODE_AUTO:
+        state_class = source_state_class
+        if state_class in (None, "", "none"):
+            # Source offline or without a class: keep what was stored before.
+            state_class = existing.get(CONF_STATE_CLASS)
+    else:
+        state_class = None if mode == "none" else mode
 
     return {
         CONF_NAME: str(entry.get(CONF_NAME) or "").strip(),
@@ -191,6 +215,7 @@ def _build_settings(
         CONF_UNIT_OF_MEASUREMENT: unit,
         CONF_DEVICE_CLASS: device_class,
         CONF_STATE_CLASS: state_class,
+        CONF_STATE_CLASS_MODE: mode,
     }
 
 
@@ -214,7 +239,7 @@ def _unique_id_taken(
 class CleanSensorConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create a new filtered sensor."""
 
-    VERSION = 1
+    VERSION = CONFIG_ENTRY_VERSION
 
     def __init__(self) -> None:
         """Initialise the flow."""

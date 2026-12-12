@@ -35,6 +35,7 @@ from .const import (
     CONF_REJECT_ZERO,
     CONF_SOURCE,
     CONF_STATE_CLASS,
+    CONF_STATE_CLASS_MODE,
     CONF_UNIT_OF_MEASUREMENT,
     DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
@@ -44,6 +45,7 @@ from .const import (
     DEFAULT_REJECT_ZERO,
     REASON_GAP,
     REASON_OFFSET,
+    STATE_CLASS_MODE_AUTO,
     STATUS_HELD,
     STATUS_OK,
     STATUS_WAITING,
@@ -80,6 +82,10 @@ class CleanSensor(SensorEntity, RestoreEntity):
         self._unit = settings.get(CONF_UNIT_OF_MEASUREMENT)
         self._device_class_raw = settings.get(CONF_DEVICE_CLASS)
         self._state_class_raw = settings.get(CONF_STATE_CLASS)
+        self._state_class_mode = str(
+            settings.get(CONF_STATE_CLASS_MODE) or STATE_CLASS_MODE_AUTO
+        )
+        self._unit_warned = False
 
         self._reject_zero = bool(settings.get(CONF_REJECT_ZERO, DEFAULT_REJECT_ZERO))
         self._reject_decrease = bool(
@@ -187,20 +193,34 @@ class CleanSensor(SensorEntity, RestoreEntity):
         self.async_write_ha_state()
 
     def _inherit_attributes(self) -> None:
-        """Take unit, device class and state class from the source if missing."""
-        if self._unit is not None and self._device_class_raw and self._state_class_raw:
-            return
-
+        """Take unit, device class and state class from the source."""
         state = self.hass.states.get(self._source)
         if state is None:
             return
 
-        if self._unit is None:
-            self._unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if not self._device_class_raw:
-            self._device_class_raw = state.attributes.get(ATTR_DEVICE_CLASS)
-        if not self._state_class_raw:
-            self._state_class_raw = state.attributes.get(ATTR_STATE_CLASS)
+        source_unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        if source_unit and source_unit != self._unit:
+            if self._unit is not None and not self._unit_warned:
+                self._unit_warned = True
+                _LOGGER.warning(
+                    "Clean Sensor %s: Einheit der Quelle %s ist %s statt %s - "
+                    "die Quelle hat Vorrang",
+                    self.entity_id,
+                    self._source,
+                    source_unit,
+                    self._unit,
+                )
+            self._unit = source_unit
+
+        source_device_class = state.attributes.get(ATTR_DEVICE_CLASS)
+        if not self._device_class_raw and source_device_class:
+            self._device_class_raw = source_device_class
+
+        if self._state_class_mode == STATE_CLASS_MODE_AUTO:
+            source_state_class = state.attributes.get(ATTR_STATE_CLASS)
+            if source_state_class:
+                self._state_class_raw = source_state_class
+
         self._apply_metadata()
 
     def _base(self) -> float | None:
@@ -218,6 +238,11 @@ class CleanSensor(SensorEntity, RestoreEntity):
         raw: Any = None
         if state is not None and state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             raw = state.state
+
+        if self._attr_native_value is None:
+            # Nothing published yet: make sure the very first value already
+            # carries unit and classes of the source (no repair dialogs).
+            self._inherit_attributes()
 
         decision = evaluate(
             raw,

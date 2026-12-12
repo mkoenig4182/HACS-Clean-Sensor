@@ -18,7 +18,8 @@
           "min_value": "Minimalwert (0 = aus)",
           "max_value": "Maximalwert (0 = aus)",
           "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)",
-          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)"
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)",
+          "state_class_mode": "Statistik-Klasse"
         },
         "data_description": {
           "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
@@ -26,7 +27,8 @@
           "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
           "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
           "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus.",
-          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden."
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden.",
+          "state_class_mode": "auto = exakt von der Quelle übernehmen (auch 'keine'). Für Zähler bewusst 'total_increasing' wählen - ein Wechsel der Klasse lässt Home Assistant einmalig nach dem Löschen der alten Statistik fragen."
         }
       }
     },
@@ -57,7 +59,8 @@
           "min_value": "Minimalwert (0 = aus)",
           "max_value": "Maximalwert (0 = aus)",
           "max_jump": "Maximaler Sprung zwischen zwei Messwerten (0 = aus)",
-          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)"
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)",
+          "state_class_mode": "Statistik-Klasse"
         },
         "data_description": {
           "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen.",
@@ -65,7 +68,8 @@
           "min_value": "Untere absolute Grenze. 0 schaltet die Prüfung aus.",
           "max_value": "Obere absolute Grenze, fängt Müllwerte wie 999999 ab. 0 schaltet die Prüfung aus.",
           "max_jump": "Ein größerer Sprung gilt als unplausibel und wird verworfen. 0 schaltet die Prüfung aus.",
-          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden."
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden.",
+          "state_class_mode": "auto = exakt von der Quelle übernehmen (auch 'keine'). Für Zähler bewusst 'total_increasing' wählen - ein Wechsel der Klasse lässt Home Assistant einmalig nach dem Löschen der alten Statistik fragen."
         }
       }
     },

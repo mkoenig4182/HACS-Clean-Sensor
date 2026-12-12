@@ -20,7 +20,9 @@ Ersetzt dieses Template:
 
 ## Funktionen
 
-* **Eine Quelle, ein Filter:** Bei der Einrichtung wird genau ein Sensor gewählt; Einheit, Geräteklasse und Statistik-Klasse werden automatisch übernommen.
+* **Eine Quelle, ein Filter:** Bei der Einrichtung wird genau ein Sensor gewählt; Einheit, Geräteklasse und Statistik-Klasse werden exakt übernommen – nichts wird erfunden.
+* **Statistik-Klasse wählbar:** `auto` (von der Quelle), `total_increasing` (Zähler), `total`, `measurement` oder `keine`.
+* **Einheit kommt mit dem ersten Wert:** Auch wenn die Quelle beim Anlegen offline ist, trägt der erste veröffentlichte Wert bereits die richtige Einheit und Klasse.
 * **Halten statt Null:** `unavailable`, `unknown`, `NaN`, `inf`, Text, `0` und negative Werte werden verworfen, solange schon ein gültiger Wert vorliegt.
 * **Optionale Grenzen:** Minimal-/Maximalwert und maximaler Sprung zwischen zwei Werten (jeweils `0` = aus).
 * **Weiterzählen nach Ausfall (Offset):** Startet die Quelle nach einem Ausfall ihre eigene Zählung neu (typisch: `0`, dann `0,1`, `0,2` …), wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen – kein Sprung, kein Blockieren. Umgekehrt: Meldet die Quelle nach dem Ausfall einfach den unveränderten Stand, passiert ohne diese Option korrekt gar nichts.
@@ -49,6 +51,12 @@ Ersetzt dieses Template:
 * `filter_status`: `ok` (Wert übernommen), `held` (ungültiger Wert verworfen, letzter Wert bleibt), `waiting` (noch kein gültiger Wert).
 * `filter_reason`: Grund des letzten Verwerfens (`zero`, `range`, `jump`, `decrease`, `invalid`).
 * `source_entity`, `last_valid_value`, `last_rejected_value`, `last_rejected_at`, `rejected_count`.
+
+### Statistik-Klasse und Einheit
+
+* `auto` übernimmt die Klasse der Quelle. Hat die Quelle keine, entsteht keine Langzeitstatistik (statt fälschlich `total_increasing`).
+* Ein **Zähler** braucht `total_increasing`; ein Wechsel der Klasse führt in Home Assistant genau einmal zu der Rückfrage „Der Mittelwert-Typ hat sich geändert". Dort „Löschen" bestätigen, danach läuft die Statistik sauber weiter.
+* Die Einheit der Quelle hat Vorrang. Weicht die gespeicherte Einheit ab, wird sie beim ersten Wert korrigiert.
 
 ### Installation via HACS
 

@@ -17,6 +17,9 @@ from custom_components.clean_sensor.const import (
     CONF_REJECT_DECREASE,
     CONF_REJECT_ZERO,
     CONF_SOURCE,
+    CONF_USE_MAX_JUMP,
+    CONF_USE_MAX_VALUE,
+    CONF_USE_MIN_VALUE,
     DOMAIN,
 )
 
@@ -34,6 +37,9 @@ async def _setup(hass: HomeAssistant, source: str = SOURCE) -> MockConfigEntry:
             CONF_SOURCE: source,
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0.0,
             CONF_MAX_VALUE: 0.0,
             CONF_MAX_JUMP: 0.0,
@@ -106,7 +112,13 @@ async def test_range_and_jump(hass: HomeAssistant) -> None:
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     hass.config_entries.async_update_entry(
         entry,
-        data={**entry.data, CONF_MAX_JUMP: 100.0, CONF_MAX_VALUE: 50000.0},
+        data={
+            **entry.data,
+            CONF_USE_MAX_JUMP: True,
+            CONF_MAX_JUMP: 100.0,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 50000.0,
+        },
     )
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -193,6 +205,9 @@ async def test_config_flow(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: False,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -226,6 +241,9 @@ async def test_config_flow_errors(hass: HomeAssistant) -> None:
             CONF_REJECT_DECREASE: False,
             CONF_MIN_VALUE: 100,
             CONF_MAX_VALUE: 10,
+            CONF_USE_MIN_VALUE: True,
+            CONF_USE_MAX_VALUE: True,
+            CONF_USE_MAX_JUMP: False,
             CONF_MAX_JUMP: 0,
         },
     )
@@ -236,6 +254,9 @@ async def test_config_flow_errors(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -253,11 +274,11 @@ async def test_config_flow_errors(hass: HomeAssistant) -> None:
     assert result["errors"] == {"base": "already_configured"}
 
 
-async def test_real_meter_starting_at_zero(hass: HomeAssistant) -> None:
-    """A brand new meter at 0 is adopted once, later 0 readings are dropped."""
+async def test_zero_switch_wins_over_a_new_meter(hass: HomeAssistant) -> None:
+    """reject_zero also drops the first 0 - a new meter needs a real reading."""
     await _setup(hass)
     await _set(hass, "0")
-    assert hass.states.get(ENTITY).state == "0.0"
+    assert hass.states.get(ENTITY).state == "unavailable"
 
     await _set(hass, "0.4")
     assert hass.states.get(ENTITY).state == "0.4"
@@ -292,6 +313,9 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: False,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -375,6 +399,7 @@ async def test_max_jump_blocks_implausible_restart(hass: HomeAssistant) -> None:
         data={
             **entry.data,
             CONF_CONTINUE_ON_INCREASE: True,
+            CONF_USE_MAX_JUMP: True,
             CONF_MAX_JUMP: 50.0,
         },
     )
@@ -431,6 +456,9 @@ async def test_no_statistics_class_is_invented(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -457,6 +485,9 @@ async def test_explicit_statistics_class(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -479,6 +510,9 @@ async def test_metadata_arrives_with_first_value(hass: HomeAssistant) -> None:
             CONF_SOURCE: SOURCE,
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0.0,
             CONF_MAX_VALUE: 0.0,
             CONF_MAX_JUMP: 0.0,
@@ -511,6 +545,9 @@ async def test_migration_keeps_statistics_class(hass: HomeAssistant) -> None:
             CONF_SOURCE: SOURCE,
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0.0,
             CONF_MAX_VALUE: 0.0,
             CONF_MAX_JUMP: 0.0,
@@ -522,9 +559,12 @@ async def test_migration_keeps_statistics_class(hass: HomeAssistant) -> None:
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.version == 2
+    assert entry.version == 3
     assert entry.data["state_class_mode"] == "total_increasing"
     assert entry.data["state_class"] == "total_increasing"
+    assert entry.data[CONF_USE_MIN_VALUE] is False
+    assert entry.data[CONF_USE_MAX_VALUE] is False
+    assert entry.data[CONF_USE_MAX_JUMP] is False
 
 
 async def test_options_can_switch_to_auto(hass: HomeAssistant) -> None:
@@ -544,6 +584,9 @@ async def test_options_can_switch_to_auto(hass: HomeAssistant) -> None:
         {
             CONF_REJECT_ZERO: True,
             CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: False,
+            CONF_USE_MAX_VALUE: False,
+            CONF_USE_MAX_JUMP: False,
             CONF_MIN_VALUE: 0,
             CONF_MAX_VALUE: 0,
             CONF_MAX_JUMP: 0,
@@ -556,3 +599,236 @@ async def test_options_can_switch_to_auto(hass: HomeAssistant) -> None:
 
     assert entry.options["state_class_mode"] == "auto"
     assert entry.options["state_class"] is None
+
+
+async def _reload_with(hass: HomeAssistant, **changes: object) -> None:
+    """Store new settings on the entry and reload the integration."""
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    hass.config_entries.async_update_entry(entry, data={**entry.data, **changes})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_min_value_zero_is_a_real_limit(hass: HomeAssistant) -> None:
+    """min = 0 with its own switch: -1 W is dropped, 0 W is published."""
+    await _setup(hass)
+    await _reload_with(
+        hass,
+        **{
+            CONF_REJECT_ZERO: False,
+            CONF_USE_MIN_VALUE: True,
+            CONF_MIN_VALUE: 0.0,
+        },
+    )
+
+    await _set(hass, "0")
+    assert hass.states.get(ENTITY).state == "0.0"
+
+    await _set(hass, "-1")
+    state = hass.states.get(ENTITY)
+    assert state.state == "0.0"
+    assert state.attributes["filter_reason"] == "range"
+
+    await _set(hass, "0")
+    assert hass.states.get(ENTITY).state == "0.0"
+
+
+async def test_zero_limit_accepts_the_first_zero(hass: HomeAssistant) -> None:
+    """A 0 W sensor starts at 0 instead of staying unavailable."""
+    await _setup(hass)
+    await _reload_with(
+        hass,
+        **{
+            CONF_REJECT_ZERO: False,
+            CONF_USE_MIN_VALUE: True,
+            CONF_MIN_VALUE: 0.0,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 5000.0,
+        },
+    )
+
+    await _set(hass, "0")
+    state = hass.states.get(ENTITY)
+    assert state.state == "0.0"
+    assert state.attributes["filter_status"] == "ok"
+    assert state.attributes["min_value"] == 0.0
+    assert state.attributes["max_value"] == 5000.0
+
+    await _set(hass, "5001")
+    assert hass.states.get(ENTITY).state == "0.0"
+
+
+async def test_max_value_zero_only_allows_zero(hass: HomeAssistant) -> None:
+    """max = 0 with its own switch is a real upper limit."""
+    await _setup(hass)
+    await _reload_with(
+        hass,
+        **{
+            CONF_REJECT_ZERO: False,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 0.0,
+        },
+    )
+
+    await _set(hass, "0")
+    assert hass.states.get(ENTITY).state == "0.0"
+    await _set(hass, "1")
+    state = hass.states.get(ENTITY)
+    assert state.state == "0.0"
+    assert state.attributes["filter_reason"] == "range"
+
+
+async def test_switched_off_limit_ignores_the_number(hass: HomeAssistant) -> None:
+    """Switch off = the number next to it does not matter at all."""
+    await _setup(hass)
+    await _reload_with(
+        hass,
+        **{
+            CONF_USE_MIN_VALUE: False,
+            CONF_MIN_VALUE: 100.0,
+            CONF_USE_MAX_VALUE: False,
+            CONF_MAX_VALUE: 1.0,
+            CONF_USE_MAX_JUMP: False,
+            CONF_MAX_JUMP: 0.5,
+        },
+    )
+
+    await _set(hass, "10")
+    assert hass.states.get(ENTITY).state == "10.0"
+    await _set(hass, "5000")
+    state = hass.states.get(ENTITY)
+    assert state.state == "5000.0"
+    assert state.attributes["max_value"] is None
+    assert state.attributes["max_jump"] is None
+
+
+async def test_flow_stores_the_limit_switches(hass: HomeAssistant) -> None:
+    """The created entry keeps both switch and number for the 0 W case."""
+    hass.states.async_set(SOURCE, "0", {"unit_of_measurement": "W"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "Leistung", CONF_SOURCE: SOURCE}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_REJECT_ZERO: False,
+            CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: True,
+            CONF_MIN_VALUE: 0,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 8000,
+            CONF_USE_MAX_JUMP: False,
+            CONF_MAX_JUMP: 0,
+        },
+    )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_USE_MIN_VALUE] is True
+    assert result["data"][CONF_MIN_VALUE] == 0.0
+    assert result["data"][CONF_USE_MAX_VALUE] is True
+    assert result["data"][CONF_MAX_VALUE] == 8000.0
+    assert result["data"][CONF_USE_MAX_JUMP] is False
+
+
+async def test_zero_and_zero_limit_is_rejected(hass: HomeAssistant) -> None:
+    """min = 0 and max = 0 switched on is impossible."""
+    hass.states.async_set(SOURCE, "5", {})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "Clean", CONF_SOURCE: SOURCE}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: True,
+            CONF_MIN_VALUE: 0,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 0,
+            CONF_USE_MAX_JUMP: False,
+            CONF_MAX_JUMP: 0,
+        },
+    )
+    assert result["errors"] == {"base": "min_greater_than_max"}
+
+
+async def test_migration_version2_keeps_old_behaviour(hass: HomeAssistant) -> None:
+    """v2 stored "0 = off": 0 becomes a switched-off limit, others stay on."""
+    await _set(hass, "100")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="V2",
+        unique_id=f"{SOURCE}|v2",
+        version=2,
+        data={
+            CONF_NAME: "V2",
+            CONF_SOURCE: SOURCE,
+            CONF_REJECT_ZERO: True,
+            CONF_REJECT_DECREASE: False,
+            CONF_MIN_VALUE: 0.0,
+            CONF_MAX_VALUE: 50000.0,
+            CONF_MAX_JUMP: 100.0,
+            CONF_CONTINUE_ON_INCREASE: False,
+            "state_class": "total_increasing",
+            "state_class_mode": "total_increasing",
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.version == 3
+    assert entry.data[CONF_USE_MIN_VALUE] is False
+    assert entry.data[CONF_USE_MAX_VALUE] is True
+    assert entry.data[CONF_USE_MAX_JUMP] is True
+    assert entry.data[CONF_MAX_VALUE] == 50000.0
+
+    # The entity is named after the entry ("V2"), not sensor.clean.
+    await _set(hass, "200")
+    state = hass.states.get("sensor.v2")
+    assert state is not None
+    assert state.attributes["min_value"] is None
+    assert state.attributes["max_value"] == 50000.0
+    assert state.attributes["max_jump"] == 100.0
+
+
+async def test_unswitched_off_limits_do_not_block_a_first_zero(
+    hass: HomeAssistant,
+) -> None:
+    """0 W sensor with the zero switch off: the first 0 is published at once."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Watt",
+        unique_id=f"{SOURCE}|watt",
+        data={
+            CONF_NAME: "Watt",
+            CONF_SOURCE: SOURCE,
+            CONF_REJECT_ZERO: False,
+            CONF_REJECT_DECREASE: False,
+            CONF_USE_MIN_VALUE: True,
+            CONF_MIN_VALUE: 0.0,
+            CONF_USE_MAX_VALUE: True,
+            CONF_MAX_VALUE: 8000.0,
+            CONF_USE_MAX_JUMP: True,
+            CONF_MAX_JUMP: 5000.0,
+            "state_class_mode": "auto",
+        },
+    )
+    hass.states.async_set(SOURCE, "unavailable", {})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.watt").state == "unavailable"
+
+    await _set(hass, "0")
+    state = hass.states.get("sensor.watt")
+    assert state.state == "0.0"
+    assert state.attributes["filter_status"] == "ok"
+
+    await _set(hass, "1200")
+    assert hass.states.get("sensor.watt").state == "1200.0"

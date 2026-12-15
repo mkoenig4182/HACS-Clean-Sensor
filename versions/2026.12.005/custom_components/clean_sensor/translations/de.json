@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Clean-Sensor",
+        "description": "Wähle einen Namen und den Quell-Sensor. Der Filter übernimmt ausschließlich plausible Werte dieser einen Entität; ungültige Werte werden verworfen.",
+        "data": {
+          "name": "Name des Sensors",
+          "source_entity": "Quell-Sensor"
+        }
+      },
+      "filter": {
+        "title": "Clean-Sensor - Regeln",
+        "description": "Quelle: **{source}** ({state}). Übernommen: Einheit {unit}, Geräteklasse {device_class}, Statistik-Klasse {state_class}.\n\nWerte, die eine Regel verletzen, werden gar nicht erst geschrieben - der letzte gültige Wert bleibt stehen.",
+        "data": {
+          "reject_zero": "Null und negative Werte verwerfen",
+          "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
+          "use_min_value": "Minimalwert prüfen",
+          "min_value": "Minimalwert",
+          "use_max_value": "Maximalwert prüfen",
+          "max_value": "Maximalwert",
+          "use_max_jump": "Maximalen Sprung prüfen",
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten",
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)",
+          "state_class_mode": "Statistik-Klasse"
+        },
+        "data_description": {
+          "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen. Für einen Sensor, der echte 0 liefert (z. B. 0 W), ausschalten und stattdessen den Minimalwert 0 einschalten.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen - für Zähler deshalb aus lassen.",
+          "use_min_value": "Einschalten, damit der Minimalwert geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "min_value": "Untere Grenze, wird nur bei eingeschaltetem Schalter geprüft. 0 ist ein echter Grenzwert: Werte unter 0 (z. B. -1 W) werden verworfen, 0 selbst kommt durch.",
+          "use_max_value": "Einschalten, damit der Maximalwert geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "max_value": "Obere Grenze, fängt Müllwerte wie 999999 ab. Wird nur bei eingeschaltetem Schalter geprüft; 0 erlaubt dann ausschließlich 0.",
+          "use_max_jump": "Einschalten, damit der maximale Sprung geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "max_jump": "Ein größerer Sprung zwischen zwei Messwerten gilt als unplausibel und wird verworfen. Wird nur bei eingeschaltetem Schalter geprüft.",
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden.",
+          "state_class_mode": "auto = exakt von der Quelle übernehmen (auch 'keine'). Für Zähler bewusst 'total_increasing' wählen - ein Wechsel der Klasse lässt Home Assistant einmalig nach dem Löschen der alten Statistik fragen."
+        }
+      }
+    },
+    "error": {
+      "min_greater_than_max": "Der Minimalwert muss kleiner als der Maximalwert sein."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Clean-Sensor bearbeiten",
+        "description": "Aktuelle Quelle: {source}. Ein Wechsel liest Einheit und Geräteklasse neu ein.",
+        "data": {
+          "name": "Name des Sensors",
+          "source_entity": "Quell-Sensor"
+        }
+      },
+      "filter": {
+        "title": "Clean-Sensor bearbeiten - Regeln",
+        "description": "Quelle: **{source}** ({state}). Übernommen: Einheit {unit}, Geräteklasse {device_class}, Statistik-Klasse {state_class}.\n\nWerte, die eine Regel verletzen, werden gar nicht erst geschrieben - der letzte gültige Wert bleibt stehen.",
+        "data": {
+          "reject_zero": "Null und negative Werte verwerfen",
+          "reject_decrease": "Werte unter dem letzten gültigen Wert verwerfen (für total_increasing nicht empfohlen)",
+          "use_min_value": "Minimalwert prüfen",
+          "min_value": "Minimalwert",
+          "use_max_value": "Maximalwert prüfen",
+          "max_value": "Maximalwert",
+          "use_max_jump": "Maximalen Sprung prüfen",
+          "max_jump": "Maximaler Sprung zwischen zwei Messwerten",
+          "continue_on_increase": "Nach Ausfall weiterzählen (Offset)",
+          "state_class_mode": "Statistik-Klasse"
+        },
+        "data_description": {
+          "reject_zero": "Offline meldende Zähler liefern meist 0 - das ist die Hauptursache für Statistik-Sprünge. Für Zähler eingeschaltet lassen. Für einen Sensor, der echte 0 liefert (z. B. 0 W), ausschalten und stattdessen den Minimalwert 0 einschalten.",
+          "reject_decrease": "Nur aktivieren, wenn die Quelle nie sinken darf. Bei total_increasing braucht Home Assistant den Rückgang, um einen echten Zähler-Reset zu erkennen - für Zähler deshalb aus lassen.",
+          "use_min_value": "Einschalten, damit der Minimalwert geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "min_value": "Untere Grenze, wird nur bei eingeschaltetem Schalter geprüft. 0 ist ein echter Grenzwert: Werte unter 0 (z. B. -1 W) werden verworfen, 0 selbst kommt durch.",
+          "use_max_value": "Einschalten, damit der Maximalwert geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "max_value": "Obere Grenze, fängt Müllwerte wie 999999 ab. Wird nur bei eingeschaltetem Schalter geprüft; 0 erlaubt dann ausschließlich 0.",
+          "use_max_jump": "Einschalten, damit der maximale Sprung geprüft wird. Aus = die Zahl daneben wird ignoriert.",
+          "max_jump": "Ein größerer Sprung zwischen zwei Messwerten gilt als unplausibel und wird verworfen. Wird nur bei eingeschaltetem Schalter geprüft.",
+          "continue_on_increase": "Wenn die Quelle nach einem Neustart ihre eigene Zählung bei 0 beginnt, wird der Zuwachs auf den letzten gültigen Stand aufgesetzt statt verworfen. Ein echter Reset auf 0 wird dabei nicht mehr erkannt - daher nur für Zähler einschalten, die nie zurückgesetzt werden.",
+          "state_class_mode": "auto = exakt von der Quelle übernehmen (auch 'keine'). Für Zähler bewusst 'total_increasing' wählen - ein Wechsel der Klasse lässt Home Assistant einmalig nach dem Löschen der alten Statistik fragen."
+        }
+      }
+    },
+    "error": {
+      "min_greater_than_max": "Der Minimalwert muss kleiner als der Maximalwert sein."
+    }
+  }
+}

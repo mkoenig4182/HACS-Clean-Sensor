@@ -36,6 +36,9 @@ from .const import (
     CONF_STATE_CLASS,
     CONF_STATE_CLASS_MODE,
     CONF_UNIT_OF_MEASUREMENT,
+    CONF_USE_MAX_JUMP,
+    CONF_USE_MAX_VALUE,
+    CONF_USE_MIN_VALUE,
     CONFIG_ENTRY_VERSION,
     DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
@@ -43,6 +46,9 @@ from .const import (
     DEFAULT_MIN_VALUE,
     DEFAULT_REJECT_DECREASE,
     DEFAULT_REJECT_ZERO,
+    DEFAULT_USE_MAX_JUMP,
+    DEFAULT_USE_MAX_VALUE,
+    DEFAULT_USE_MIN_VALUE,
     DOMAIN,
     STATE_CLASS_MODE_AUTO,
     STATE_CLASS_MODE_OPTIONS,
@@ -123,13 +129,25 @@ def _filter_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 ),
             ): selector.BooleanSelector(),
             vol.Optional(
+                CONF_USE_MIN_VALUE,
+                default=bool(defaults.get(CONF_USE_MIN_VALUE, DEFAULT_USE_MIN_VALUE)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
                 CONF_MIN_VALUE,
                 default=_as_float(defaults.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE),
             ): number,
             vol.Optional(
+                CONF_USE_MAX_VALUE,
+                default=bool(defaults.get(CONF_USE_MAX_VALUE, DEFAULT_USE_MAX_VALUE)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
                 CONF_MAX_VALUE,
                 default=_as_float(defaults.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE),
             ): number,
+            vol.Optional(
+                CONF_USE_MAX_JUMP,
+                default=bool(defaults.get(CONF_USE_MAX_JUMP, DEFAULT_USE_MAX_JUMP)),
+            ): selector.BooleanSelector(),
             vol.Optional(
                 CONF_MAX_JUMP,
                 default=_as_float(defaults.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP),
@@ -157,11 +175,27 @@ def _filter_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
     )
 
 
+def _enabled_limit(
+    user_input: dict[str, Any],
+    use_key: str,
+    value_key: str,
+    default: float,
+) -> float | None:
+    """Return the limit if its switch is on, else None (not checked)."""
+    if not bool(user_input.get(use_key, False)):
+        return None
+    return _as_float(user_input.get(value_key), default)
+
+
 def _validate_filter(user_input: dict[str, Any]) -> dict[str, str]:
     """Check the numeric limits of the filter step."""
-    min_value = _as_float(user_input.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE)
-    max_value = _as_float(user_input.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE)
-    if min_value != 0 and max_value != 0 and min_value >= max_value:
+    min_value = _enabled_limit(
+        user_input, CONF_USE_MIN_VALUE, CONF_MIN_VALUE, DEFAULT_MIN_VALUE
+    )
+    max_value = _enabled_limit(
+        user_input, CONF_USE_MAX_VALUE, CONF_MAX_VALUE, DEFAULT_MAX_VALUE
+    )
+    if min_value is not None and max_value is not None and min_value >= max_value:
         return {"base": "min_greater_than_max"}
     return {}
 
@@ -206,6 +240,9 @@ def _build_settings(
         CONF_REJECT_DECREASE: bool(
             entry.get(CONF_REJECT_DECREASE, DEFAULT_REJECT_DECREASE)
         ),
+        CONF_USE_MIN_VALUE: bool(entry.get(CONF_USE_MIN_VALUE, DEFAULT_USE_MIN_VALUE)),
+        CONF_USE_MAX_VALUE: bool(entry.get(CONF_USE_MAX_VALUE, DEFAULT_USE_MAX_VALUE)),
+        CONF_USE_MAX_JUMP: bool(entry.get(CONF_USE_MAX_JUMP, DEFAULT_USE_MAX_JUMP)),
         CONF_MIN_VALUE: _as_float(entry.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE),
         CONF_MAX_VALUE: _as_float(entry.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE),
         CONF_MAX_JUMP: _as_float(entry.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP),

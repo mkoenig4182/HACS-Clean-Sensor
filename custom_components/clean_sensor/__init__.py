@@ -8,8 +8,14 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import (
+    CONF_MAX_JUMP,
+    CONF_MAX_VALUE,
+    CONF_MIN_VALUE,
     CONF_STATE_CLASS,
     CONF_STATE_CLASS_MODE,
+    CONF_USE_MAX_JUMP,
+    CONF_USE_MAX_VALUE,
+    CONF_USE_MIN_VALUE,
     CONFIG_ENTRY_VERSION,
     PLATFORMS,
     STATE_CLASS_MODE_AUTO,
@@ -45,23 +51,47 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return True
 
     data = dict(entry.data)
-    # Version 1 stored only the resolved class. Keep it explicitly, so no
-    # running statistics change silently; "auto" can be chosen in the options.
-    stored = data.get(CONF_STATE_CLASS)
-    if stored in (None, ""):
-        mode = STATE_CLASS_MODE_AUTO
-    elif stored == "none":
-        mode = "none"
-    else:
-        mode = str(stored)
+    version = entry.version
 
-    data[CONF_STATE_CLASS_MODE] = mode
-    hass.config_entries.async_update_entry(entry, data=data, version=2)
-    _LOGGER.info(
-        "Eintrag %s auf Version 2 migriert (Statistik-Klasse: %s)",
-        entry.title,
-        mode,
-    )
+    if version < 2:
+        # Version 1 stored only the resolved class. Keep it explicitly, so no
+        # running statistics change silently; "auto" can be chosen in options.
+        stored = data.get(CONF_STATE_CLASS)
+        if stored in (None, ""):
+            mode = STATE_CLASS_MODE_AUTO
+        elif stored == "none":
+            mode = "none"
+        else:
+            mode = str(stored)
+        data[CONF_STATE_CLASS_MODE] = mode
+        version = 2
+        _LOGGER.info(
+            "Eintrag %s auf Version 2 migriert (Statistik-Klasse: %s)",
+            entry.title,
+            mode,
+        )
+
+    if version < 3:
+        # Before version 3 "0" meant "limit switched off": turn that into the
+        # explicit switch so a real limit of 0 becomes possible.
+        for use_key, value_key in (
+            (CONF_USE_MIN_VALUE, CONF_MIN_VALUE),
+            (CONF_USE_MAX_VALUE, CONF_MAX_VALUE),
+            (CONF_USE_MAX_JUMP, CONF_MAX_JUMP),
+        ):
+            current = data.get(value_key)
+            try:
+                enabled = current is not None and float(current) != 0
+            except (TypeError, ValueError):
+                enabled = False
+            data[use_key] = enabled
+        version = 3
+        _LOGGER.info(
+            "Eintrag %s auf Version 3 migriert (Grenzwerte mit Schalter)",
+            entry.title,
+        )
+
+    hass.config_entries.async_update_entry(entry, data=data, version=version)
     return True
 
 

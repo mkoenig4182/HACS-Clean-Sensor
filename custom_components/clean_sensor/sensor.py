@@ -37,12 +37,18 @@ from .const import (
     CONF_STATE_CLASS,
     CONF_STATE_CLASS_MODE,
     CONF_UNIT_OF_MEASUREMENT,
+    CONF_USE_MAX_JUMP,
+    CONF_USE_MAX_VALUE,
+    CONF_USE_MIN_VALUE,
     DEFAULT_CONTINUE_ON_INCREASE,
     DEFAULT_MAX_JUMP,
     DEFAULT_MAX_VALUE,
     DEFAULT_MIN_VALUE,
     DEFAULT_REJECT_DECREASE,
     DEFAULT_REJECT_ZERO,
+    DEFAULT_USE_MAX_JUMP,
+    DEFAULT_USE_MAX_VALUE,
+    DEFAULT_USE_MIN_VALUE,
     REASON_GAP,
     REASON_OFFSET,
     STATE_CLASS_MODE_AUTO,
@@ -91,9 +97,29 @@ class CleanSensor(SensorEntity, RestoreEntity):
         self._reject_decrease = bool(
             settings.get(CONF_REJECT_DECREASE, DEFAULT_REJECT_DECREASE)
         )
-        self._min_value = _as_float(settings.get(CONF_MIN_VALUE), DEFAULT_MIN_VALUE)
-        self._max_value = _as_float(settings.get(CONF_MAX_VALUE), DEFAULT_MAX_VALUE)
-        self._max_jump = _as_float(settings.get(CONF_MAX_JUMP), DEFAULT_MAX_JUMP)
+        # A limit only counts while its switch is on; the stored number is
+        # passed as None otherwise, so a real limit of 0 works.
+        self._min_value = _limit(
+            settings,
+            CONF_USE_MIN_VALUE,
+            CONF_MIN_VALUE,
+            DEFAULT_USE_MIN_VALUE,
+            DEFAULT_MIN_VALUE,
+        )
+        self._max_value = _limit(
+            settings,
+            CONF_USE_MAX_VALUE,
+            CONF_MAX_VALUE,
+            DEFAULT_USE_MAX_VALUE,
+            DEFAULT_MAX_VALUE,
+        )
+        self._max_jump = _limit(
+            settings,
+            CONF_USE_MAX_JUMP,
+            CONF_MAX_JUMP,
+            DEFAULT_USE_MAX_JUMP,
+            DEFAULT_MAX_JUMP,
+        )
         self._continue_on_increase = bool(
             settings.get(CONF_CONTINUE_ON_INCREASE, DEFAULT_CONTINUE_ON_INCREASE)
         )
@@ -155,6 +181,9 @@ class CleanSensor(SensorEntity, RestoreEntity):
             "filter_status": self._status,
             "filter_reason": self._reason or None,
             "continue_on_increase": self._continue_on_increase,
+            "min_value": self._min_value,
+            "max_value": self._max_value,
+            "max_jump": self._max_jump,
             "offset": self._offset,
             "last_valid_value": self._last_valid,
             "last_rejected_value": self._last_rejected_value,
@@ -321,3 +350,16 @@ def _as_float(value: Any, default: float) -> float:
         return float(value)
     except (TypeError, ValueError):
         return default
+
+
+def _limit(
+    settings: dict[str, Any],
+    use_key: str,
+    value_key: str,
+    use_default: bool,
+    value_default: float,
+) -> float | None:
+    """Return the limit if its switch is on, else None (not checked)."""
+    if not bool(settings.get(use_key, use_default)):
+        return None
+    return _as_float(settings.get(value_key), value_default)

@@ -1,0 +1,8 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+# The project directory is 0777 (shared mount), so the files are executable
+# there. They are regular modules, not scripts - EXE002 has nothing to do here.
+[tool.ruff.lint]
+extend-ignore = ["EXE002"]

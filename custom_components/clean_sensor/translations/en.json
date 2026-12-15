@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Clean Sensor (filter)",
+        "title": "Clean-Sensor",
         "description": "Choose a name and the source sensor. The filter mirrors only plausible values of this one entity; invalid readings are dropped.",
         "data": {
           "name": "Name of the sensor",
@@ -10,40 +10,42 @@
         }
       },
       "filter": {
-        "title": "Clean Sensor (filter) - rules",
+        "title": "Clean-Sensor - rules",
         "description": "Source: **{source}** ({state}). Inherited: unit {unit}, device class {device_class}, state class {state_class}.\n\nValues that fail a rule are not written at all - the last valid value is kept.",
         "data": {
           "reject_zero": "Reject zero and negative values",
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
-          "min_value": "Minimum value (0 = off)",
-          "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)",
+          "use_min_value": "Check the minimum value",
+          "min_value": "Minimum value",
+          "use_max_value": "Check the maximum value",
+          "max_value": "Maximum value",
+          "use_max_jump": "Check the maximum jump",
+          "max_jump": "Maximum jump between two readings",
           "continue_on_increase": "Continue counting after an outage (offset)",
           "state_class_mode": "Statistics class"
         },
         "data_description": {
-          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
+          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters. For a sensor with real 0 readings (e.g. 0 W) turn it off and switch on the minimum value 0 instead.",
           "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
-          "min_value": "Absolute lower limit. 0 disables the check.",
-          "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "use_min_value": "Enable to check the minimum value. Off = the number next to it is ignored.",
+          "min_value": "Lower limit, only checked while its switch is on. 0 is a real limit: values below 0 (e.g. -1 W) are dropped, 0 itself is published.",
+          "use_max_value": "Enable to check the maximum value. Off = the number next to it is ignored.",
+          "max_value": "Upper limit, catches garbage like 999999. Only checked while its switch is on; 0 then allows only 0.",
+          "use_max_jump": "Enable to check the maximum jump. Off = the number next to it is ignored.",
+          "max_jump": "A larger change between two readings is treated as implausible and dropped. Only checked while its switch is on.",
           "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset.",
           "state_class_mode": "auto = take exactly what the source provides (including none). Choose 'total_increasing' deliberately for meters - changing the class makes Home Assistant ask once about deleting the old statistics."
         }
       }
     },
     "error": {
-      "name_required": "Please enter a name.",
-      "source_not_found": "The sensor {source} does not exist.",
-      "source_is_self": "The helper cannot use itself as source.",
-      "already_configured": "A filter with this name for this source already exists.",
       "min_greater_than_max": "The minimum value must be lower than the maximum value."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Edit Clean Sensor",
+        "title": "Edit Clean-Sensor",
         "description": "Current source: {source}. Changing it re-reads unit and device class.",
         "data": {
           "name": "Name of the sensor",
@@ -51,33 +53,35 @@
         }
       },
       "filter": {
-        "title": "Edit Clean Sensor - rules",
+        "title": "Edit Clean-Sensor - rules",
         "description": "Source: **{source}** ({state}). Inherited: unit {unit}, device class {device_class}, state class {state_class}.\n\nValues that fail a rule are not written at all - the last valid value is kept.",
         "data": {
           "reject_zero": "Reject zero and negative values",
           "reject_decrease": "Reject a value lower than the last valid value (not recommended for total_increasing)",
-          "min_value": "Minimum value (0 = off)",
-          "max_value": "Maximum value (0 = off)",
-          "max_jump": "Maximum jump between two readings (0 = off)",
+          "use_min_value": "Check the minimum value",
+          "min_value": "Minimum value",
+          "use_max_value": "Check the maximum value",
+          "max_value": "Maximum value",
+          "use_max_jump": "Check the maximum jump",
+          "max_jump": "Maximum jump between two readings",
           "continue_on_increase": "Continue counting after an outage (offset)",
           "state_class_mode": "Statistics class"
         },
         "data_description": {
-          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters.",
+          "reject_zero": "Offline meters usually report 0 - this is the main cause of statistic jumps. Keep this on for counters. For a sensor with real 0 readings (e.g. 0 W) turn it off and switch on the minimum value 0 instead.",
           "reject_decrease": "Only enable this if the source must never decrease. For total_increasing Home Assistant needs the drop to detect a real meter reset - keep it off for meters.",
-          "min_value": "Absolute lower limit. 0 disables the check.",
-          "max_value": "Absolute upper limit, catches garbage like 999999. 0 disables the check.",
-          "max_jump": "A change larger than this value is treated as implausible and dropped. 0 disables the check.",
+          "use_min_value": "Enable to check the minimum value. Off = the number next to it is ignored.",
+          "min_value": "Lower limit, only checked while its switch is on. 0 is a real limit: values below 0 (e.g. -1 W) are dropped, 0 itself is published.",
+          "use_max_value": "Enable to check the maximum value. Off = the number next to it is ignored.",
+          "max_value": "Upper limit, catches garbage like 999999. Only checked while its switch is on; 0 then allows only 0.",
+          "use_max_jump": "Enable to check the maximum jump. Off = the number next to it is ignored.",
+          "max_jump": "A larger change between two readings is treated as implausible and dropped. Only checked while its switch is on.",
           "continue_on_increase": "If the source restarts its own counter at 0, the increase is added on top of the last valid value instead of being dropped. A real reset to 0 is then no longer detected - only enable this for meters that never reset.",
           "state_class_mode": "auto = take exactly what the source provides (including none). Choose 'total_increasing' deliberately for meters - changing the class makes Home Assistant ask once about deleting the old statistics."
         }
       }
     },
     "error": {
-      "name_required": "Please enter a name.",
-      "source_not_found": "The sensor {source} does not exist.",
-      "source_is_self": "The helper cannot use itself as source.",
-      "already_configured": "A filter with this name for this source already exists.",
       "min_greater_than_max": "The minimum value must be lower than the maximum value."
     }
   }

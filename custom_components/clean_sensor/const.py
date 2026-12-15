@@ -2,7 +2,7 @@
 
 DOMAIN = "clean_sensor"
 PLATFORMS = ["sensor"]
-NAME = "Sauberer Sensor (Filter)"
+NAME = "Clean-Sensor"
 
 ATTR_STATE_CLASS = "state_class"
 
@@ -17,11 +17,18 @@ CONF_REJECT_DECREASE = "reject_decrease"
 CONF_MIN_VALUE = "min_value"
 CONF_MAX_VALUE = "max_value"
 CONF_MAX_JUMP = "max_jump"
+CONF_USE_MIN_VALUE = "use_min_value"
+CONF_USE_MAX_VALUE = "use_max_value"
+CONF_USE_MAX_JUMP = "use_max_jump"
 CONF_CONTINUE_ON_INCREASE = "continue_on_increase"
 
 DEFAULT_REJECT_ZERO = True
 DEFAULT_REJECT_DECREASE = False
-# 0 bedeutet bei allen Grenzwerten "aus".
+# Every limit has its own switch: off means "not checked", the number next to
+# it is ignored. A limit of 0 is a real limit (e.g. "0 W or more").
+DEFAULT_USE_MIN_VALUE = False
+DEFAULT_USE_MAX_VALUE = False
+DEFAULT_USE_MAX_JUMP = False
 DEFAULT_MIN_VALUE = 0.0
 DEFAULT_MAX_VALUE = 0.0
 DEFAULT_MAX_JUMP = 0.0
@@ -38,7 +45,7 @@ STATE_CLASS_MODE_OPTIONS = [
     {"value": "none", "label": "keine - keine Langzeitstatistik"},
 ]
 
-CONFIG_ENTRY_VERSION = 2
+CONFIG_ENTRY_VERSION = 3
 
 STATUS_OK = "ok"
 STATUS_HELD = "held"

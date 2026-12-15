@@ -2,6 +2,17 @@
 
 Versionsschema: `YYYY.MM.NNN`. Die Zaehler `NNN` beginnt mit jedem Monatswechsel neu bei `001` (z. B. `2026.12.001`, `2027.01.001`).
 
+## 2026.12.005
+
+* **Grenzwerte mit eigenem Schalter:** `min_value`, `max_value` und `max_jump` haben jetzt je einen Schalter (`use_min_value`, `use_max_value`, `use_max_jump`). Aus = die Zahl wird ignoriert, an = die Zahl gilt exakt - **auch `0`**. Bisher bedeutete `0` "aus", dadurch war ein echter Grenzwert `0` (z. B. fuer einen 0-W-Sensor) nicht moeglich.
+* **Echte 0 wird veroeffentlicht:** Mit "Null und negative Werte verwerfen" aus, Minimalwert `0` eingeschaltet (und ggf. Maximalwert) kommt `0` als gueltiger Wert an - auch als erster Wert. Vorher blieb die Entitaet bei `unavailable`, wenn man `0.000001` als Minimalwert eintrug.
+* **"Null und negative Werte verwerfen" greift jetzt auch beim ersten Wert:** Mit eingeschaltetem Schalter wird `0` immer verworfen (Schutz vor Statistik-Spruengen); ein neuer Zaehler braucht einmal einen echten Wert.
+* **Validierung:** Sind Minimal- und Maximalwert beide aktiv, muss min < max sein (`0/0` wird abgelehnt).
+* **Migration auf Eintrags-Version 3:** Alter Wert `0` wird zu "Schalter aus", jeder andere Wert zu "Schalter an" mit unveraendertem Wert - das Verhalten bestehender Filter bleibt identisch.
+* **Neue Attribute:** `min_value`, `max_value`, `max_jump` zeigen den wirksamen Grenzwert (`null` = Schalter aus).
+* Formular und Uebersetzungen (DE/EN) ohne "0 = aus"-Hinweise, mit Beispiel fuer 0-W-Sensoren.
+* **Umbenennung:** Integration heisst jetzt ueberall **Clean-Sensor** (HACS-Name, Manifest, Formulartitel, README) statt "Sauberer Sensor (Filter)". Domain `clean_sensor`, Entitaeten und Eintraege bleiben unveraendert; das GitHub-Repo wird auf `Clean-Sensor` umbenannt (alte Links leiten weiter).
+
 ## 2026.12.004
 
 * **Keine erfundene Statistik-Klasse mehr:** Bisher wurde `total_increasing` gesetzt, wenn die Quelle keine `state_class` hatte - das erzeugte in Home Assistant den Repair "Der Mittelwert-Typ hat sich geaendert". Neue Eintraege uebernehmen jetzt exakt die Klasse der Quelle; neues Feld **Statistik-Klasse** (`auto` / `total_increasing` / `total` / `measurement` / `keine`).

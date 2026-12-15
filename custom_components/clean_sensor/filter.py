@@ -51,17 +51,21 @@ def evaluate(
     *,
     reject_zero: bool = True,
     reject_decrease: bool = False,
-    min_value: float = 0.0,
-    max_value: float = 0.0,
-    max_jump: float = 0.0,
+    min_value: float | None = None,
+    max_value: float | None = None,
+    max_jump: float | None = None,
     continue_on_increase: bool = False,
     gap: bool = False,
 ) -> Decision:
     """Check one raw source value and decide whether it may be published.
 
-    ``min_value``, ``max_value`` and ``max_jump`` of ``0`` mean "disabled".
-    Without a last valid value only the absolute checks apply: a meter that
-    really starts at zero is adopted once, garbage is not.
+    ``min_value``, ``max_value`` and ``max_jump`` of ``None`` mean "not
+    checked". Any number - including ``0`` - is a real limit, so a sensor that
+    reports 0 W can use ``0`` as its lower bound.
+
+    ``reject_zero`` is a separate switch: while it is on, every zero or
+    negative reading is dropped, even the very first one (a new meter has to
+    report a positive reading once, otherwise no statistics are started).
 
     ``gap`` means the source was invalid (offline/zero) since the last
     published value. With ``continue_on_increase`` a source that restarts its
@@ -73,20 +77,19 @@ def evaluate(
         return Decision(False, None, REASON_INVALID)
 
     # A zero (or negative) reading is the classic offline signature and must
-    # never reach the statistics - except the very first value of a brand new
-    # meter, which is adopted once.
-    if reject_zero and value <= 0 and last_valid is not None:
+    # never reach the statistics.
+    if reject_zero and value <= 0:
         return Decision(False, value, REASON_ZERO)
-    if min_value != 0 and value < min_value:
+    if min_value is not None and value < min_value:
         return Decision(False, value, REASON_RANGE)
-    if max_value != 0 and value > max_value:
+    if max_value is not None and value > max_value:
         return Decision(False, value, REASON_RANGE)
 
     if last_valid is None:
         return Decision(True, value, "", first_value=True)
 
     # Never continue after a value that is too far away (garbage or real reset).
-    if max_jump != 0 and abs(value - last_valid) > abs(max_jump):
+    if max_jump is not None and abs(value - last_valid) > abs(max_jump):
         return Decision(False, value, REASON_JUMP, after_gap=gap)
 
     if continue_on_increase and gap and value < last_valid:

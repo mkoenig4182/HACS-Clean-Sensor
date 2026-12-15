@@ -106,4 +106,4 @@ Voraussetzung: Home Assistant **2024.11** oder neuer.
 
 Requires Home Assistant **2024.11** or newer.
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mkoenig4182&repository=Clean-Sensor&category=integration" rel="nofollow"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store." /></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=mkoenig4182&repository=HACS-Clean-Sensor&category=integration" rel="nofollow"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store." /></a>
